@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>AJAX Interactivo con jQuery</title>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    h1 { margin-bottom: 10px; }
+    #acciones { margin-bottom: 20px; }
+    button, a {
+      margin-right: 10px;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 5px;
+      background: #007BFF;
+      color: white;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    button:hover, a:hover { background: #0056b3; }
+    #resultado { 
+      margin-top: 20px; 
+      border: 1px solid #ccc; 
+      padding: 15px; 
+      border-radius: 8px;
+      background: #f9f9f9;
+      min-height: 80px;
+    }
+    .post {
+      margin-bottom: 15px;
+      padding: 10px;
+      border-bottom: 1px solid #ddd;
+    }
+    .post:last-child { border-bottom: none; }
+    .post-title { font-weight: bold; color: #333; }
+    .post-body { margin-top: 5px; color: #555; }
+    #cargando { display: none; color: blue; font-weight: bold; }
+    .error { color: red; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Explorador de API Pública (AJAX con jQuery)</h1>
+
+  <div id="acciones">
+    <button id="btnPosts">Ver publicaciones</button>
+    <button id="btnUsers">Ver usuarios</button>
+    <a href="#" id="linkComentarios">Ver comentarios</a>
+    <input type="number" id="inputPostId" placeholder="ID de publicación" min="1" style="width:150px;">
+    <button id="btnBuscar">Buscar publicación</button>
+    <span id="cargando">⏳ Cargando...</span>
+  </div>
+
+  <div id="resultado">Aquí se mostrarán los datos</div>
+
+  <script>
+    $(document).ready(function() {
+
+      function mostrarDatos(url, tipo) {
+        $("#resultado").empty();
+        $("#cargando").show();
+
+        $.ajax({
+          url: url,
+          method: "GET",
+          dataType: "json",
+          timeout: 8000,
+          success: function(respuesta) {
+            let html = "";
+
+            if (tipo === "posts") {
+              html += "<h2>Últimas publicaciones</h2>";
+              respuesta.slice(0, 5).forEach(function(post) {
+                html += "<div class='post'>";
+                html += "<div class='post-title'>" + post.title + "</div>";
+                html += "<div class='post-body'>" + post.body + "</div>";
+                html += "</div>";
+              });
+            }
+
+            if (tipo === "users") {
+              html += "<h2>Usuarios</h2><ul>";
+              respuesta.forEach(function(user) {
+                html += "<li><strong>" + user.name + "</strong> (" + user.email + ")</li>";
+              });
+              html += "</ul>";
+            }
+
+            if (tipo === "comments") {
+              html += "<h2>Comentarios</h2>";
+              respuesta.slice(0, 5).forEach(function(comment) {
+                html += "<div class='post'>";
+                html += "<div class='post-title'>" + comment.name + "</div>";
+                html += "<div class='post-body'>" + comment.body + "<br><em>" + comment.email + "</em></div>";
+                html += "</div>";
+              });
+            }
+
+            if (tipo === "postId") {
+              html += "<h2>Publicación encontrada</h2>";
+              html += "<div class='post'>";
+              html += "<div class='post-title'>" + respuesta.title + "</div>";
+              html += "<div class='post-body'>" + respuesta.body + "</div>";
+              html += "</div>";
+            }
+
+            $("#resultado").html(html);
+          },
+          error: function(xhr, status, error) {
+            let msg = "<p class='error'>❌ Error al cargar: " + error + "</p>";
+            if (status === "timeout") {
+              msg += "<p>La petición excedió el tiempo límite.</p>";
+            }
+            $("#resultado").html(msg);
+          },
+          complete: function() {
+            $("#cargando").hide();
+          }
+        });
+      }
+
+      // Botón publicaciones
+      $("#btnPosts").on("click", function() {
+        mostrarDatos("https://jsonplaceholder.typicode.com/posts", "posts");
+      });
+
+      // Botón usuarios
+      $("#btnUsers").on("click", function() {
+        mostrarDatos("https://jsonplaceholder.typicode.com/users", "users");
+      });
+
+      // Enlace comentarios
+      $("#linkComentarios").on("click", function(e) {
+        e.preventDefault();
+        mostrarDatos("https://jsonplaceholder.typicode.com/comments", "comments");
+      });
+
+      // Buscar publicación por ID
+      $("#btnBuscar").on("click", function() {
+        let id = $("#inputPostId").val();
+        if (id) {
+          mostrarDatos("https://jsonplaceholder.typicode.com/posts/" + id, "postId");
+        } else {
+          $("#resultado").html("<p class='error'>Por favor ingresa un ID válido.</p>");
+        }
+      });
+    });
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Página 1</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+</head>
+<body>
+    <h1>Página 1</h1>
+    <button id="cambiarColor">Cambiar color del texto</button>
+    <p id="texto">Este es un párrafo de ejemplo.</p>
+
+    <script>
+        $(document).ready(function(){
+            $("#cambiarColor").click(function(){
+                $("#texto").css("color", "blue");
+            });
+        });
+    </script>
+</body>
+</html>
